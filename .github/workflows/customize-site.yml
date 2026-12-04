@@ -4,6 +4,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 jobs:
   customize:
@@ -42,19 +43,24 @@ jobs:
               'repository': 'Webgrashackle/LJT-Homepage',
           }
 
-          in_author = False
-          author_indent = None
           author_values = {
               'name': 'Junteng Liu',
               'avatar': 'https://github.com/Vicent0205.png',
               'bio': 'First-year Ph.D. candidate at the HKUST NLP Group researching natural language processing and machine learning.',
               'location': '',
               'employer': 'Hong Kong University of Science and Technology',
-              'googlescholar': 'https://scholar.google.com/citations?hl=en&user=tbK9jl4AAAAJ&view_op=list_works&sortby=pubdate',
+              'uri': '',
               'email': 'jliugi@connect.ust.hk',
+              'googlescholar': 'https://scholar.google.com/citations?hl=en&user=tbK9jl4AAAAJ&view_op=list_works&sortby=pubdate',
+              'orcid': '',
+              'pubmed': '',
               'github': 'Vicent0205',
+              'bluesky': '',
               'twitter': 'junteng88716710',
           }
+
+          in_author = False
+          author_indent = None
           seen_author = set()
           output = []
 
@@ -69,9 +75,8 @@ jobs:
                   continue
 
               if in_author and stripped and indent == 0:
-                  missing = [key for key in author_values if key not in seen_author]
-                  if missing and author_indent is not None:
-                      for key in missing:
+                  for key in author_values:
+                      if key not in seen_author and author_indent is not None:
                           output.append(' ' * author_indent + f'{key}: {yaml_value(author_values[key])}')
                   in_author = False
 
@@ -97,21 +102,22 @@ jobs:
               output.append(line)
 
           if in_author:
-              missing = [key for key in author_values if key not in seen_author]
-              if missing and author_indent is not None:
-                  for key in missing:
+              for key in author_values:
+                  if key not in seen_author and author_indent is not None:
                       output.append(' ' * author_indent + f'{key}: {yaml_value(author_values[key])}')
 
           path.write_text('\n'.join(output) + '\n')
           PY
-
-      - name: Show updated configuration
-        run: sed -n '1,180p' _config.yml
 
       - name: Commit configuration changes
         run: |
           git config user.name "Webgrashackle"
           git config user.email "crstkez655288@gmail.com"
           git add _config.yml
-          git commit -m "Personalize site configuration" || exit 0
+          git commit -m "Remove remaining template profile links" || exit 0
           git push
+
+      - name: Enable GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
